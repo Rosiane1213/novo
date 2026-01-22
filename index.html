@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { Header } from '@/components/Header';
+import { Hero } from '@/components/Hero';
+import { CategoryNav } from '@/components/CategoryNav';
+import { MenuCard } from '@/components/MenuCard';
+import { Cart } from '@/components/Cart';
+import { Footer } from '@/components/Footer';
+import { menuItems } from '@/data/menuData';
+import { useCart } from '@/hooks/useCart';
+import { toast } from 'sonner';
+
+const Index = () => {
+  const [activeCategory, setActiveCategory] = useState('lanches');
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const { items, addItem, removeItem, updateQuantity, clearCart, total, itemCount } = useCart();
+
+  const filteredItems = menuItems.filter(
+    (item) => item.category === activeCategory
+  );
+
+  const handleAddToCart = (item: typeof menuItems[0]) => {
+    addItem(item);
+    toast.success(`${item.name} adicionado!`, {
+      description: 'Veja seu carrinho para finalizar o pedido.',
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header cartCount={itemCount} onCartClick={() => setIsCartOpen(true)} />
+      
+      <Hero />
+
+      <main id="menu" className="container mx-auto px-4 py-12">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+            Nosso Cardápio
+          </h2>
+          <p className="text-muted-foreground max-w-lg mx-auto">
+            Escolha entre nossos deliciosos lanches, bebidas e acompanhamentos
+          </p>
+        </div>
+
+        <div className="flex justify-center mb-8">
+          <CategoryNav
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredItems.map((item, index) => (
+            <div
+              key={item.id}
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
+              <MenuCard item={item} onAddToCart={handleAddToCart} />
+            </div>
+          ))}
+        </div>
+      </main>
+
+      <Cart
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={items}
+        total={total}
+        onUpdateQuantity={updateQuantity}
+        onRemoveItem={removeItem}
+        onClearCart={clearCart}
+      />
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Index;
